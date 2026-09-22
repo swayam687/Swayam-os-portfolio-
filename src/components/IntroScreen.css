@@ -1,0 +1,331 @@
+/* src/components/IntroScreen.css
+   Styles for the opening / reveal screen.
+   Everything is namespaced under .intro to avoid clashes. */
+
+/* Keep the custom cursor above the intro no matter what */
+.cursor-dot,
+.cursor-ring {
+  z-index: 100001 !important;
+}
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  overflow: hidden;
+  background: #f2f0ec;
+  color: #14110e;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+  cursor: none; /* custom cursor takes over */
+}
+
+/* ---------- Gradient orbs (abstract backdrop) ---------- */
+.intro-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.85;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.intro-orb--a {
+  width: 58vw;
+  height: 42vw;
+  left: 6%;
+  top: 10%;
+  background: radial-gradient(circle at 40% 40%, #ffb38a, #ff6a3d 45%, transparent 72%);
+  animation: introOrbA 18s ease-in-out infinite;
+}
+
+.intro-orb--b {
+  width: 52vw;
+  height: 46vw;
+  right: 2%;
+  top: 4%;
+  background: radial-gradient(circle at 55% 45%, #9fb6ff, #3b56d6 48%, transparent 74%);
+  animation: introOrbB 22s ease-in-out infinite;
+}
+
+.intro-orb--c {
+  width: 46vw;
+  height: 40vw;
+  left: 24%;
+  bottom: -8%;
+  background: radial-gradient(circle at 50% 50%, #b7e7c8, #4bbf87 48%, transparent 74%);
+  animation: introOrbC 20s ease-in-out infinite;
+}
+
+.intro-orb--d {
+  width: 38vw;
+  height: 34vw;
+  right: 18%;
+  bottom: -6%;
+  background: radial-gradient(circle at 50% 50%, #ffc9e0, #e0669b 50%, transparent 76%);
+  animation: introOrbD 24s ease-in-out infinite;
+}
+
+@keyframes introOrbA {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(4%, 6%, 0) scale(1.08); }
+}
+@keyframes introOrbB {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(-5%, 4%, 0) scale(1.12); }
+}
+@keyframes introOrbC {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(6%, -4%, 0) scale(1.06); }
+}
+@keyframes introOrbD {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(-4%, -6%, 0) scale(1.1); }
+}
+
+/* Soft film grain so the gradient feels printed, not digital */
+.intro-grain {
+  position: absolute;
+  inset: -40%;
+  opacity: 0.32;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+
+/* ---------- Corner dot grids ---------- */
+.intro-dots {
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  pointer-events: none;
+  background-image: radial-gradient(circle, #14110e 2px, transparent 2.4px);
+  background-size: 14px 14px;
+  opacity: 0.85;
+}
+
+.intro-dots--tl {
+  top: 28px;
+  left: 32px;
+  -webkit-mask-image: radial-gradient(circle at 0% 0%, #000 55%, transparent 78%);
+          mask-image: radial-gradient(circle at 0% 0%, #000 55%, transparent 78%);
+}
+
+.intro-dots--tr {
+  top: 28px;
+  right: 32px;
+  -webkit-mask-image: radial-gradient(circle at 100% 0%, #000 55%, transparent 78%);
+          mask-image: radial-gradient(circle at 100% 0%, #000 55%, transparent 78%);
+}
+
+.intro-dots--bl {
+  bottom: 28px;
+  left: 32px;
+  -webkit-mask-image: radial-gradient(circle at 0% 100%, #000 55%, transparent 78%);
+          mask-image: radial-gradient(circle at 0% 100%, #000 55%, transparent 78%);
+}
+
+/* ---------- Top year label ---------- */
+.intro-year {
+  position: absolute;
+  top: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  letter-spacing: 0.34em;
+  color: rgba(20, 17, 14, 0.6);
+  font-weight: 500;
+}
+
+/* ---------- Centre copy ---------- */
+.intro-center {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 0 24px;
+}
+
+.intro-kicker {
+  font-size: clamp(11px, 1.1vw, 14px);
+  letter-spacing: 0.52em;
+  font-weight: 500;
+  color: rgba(20, 17, 14, 0.68);
+  margin-bottom: 12px;
+  padding-left: 0.52em; /* optical centring of tracked text */
+}
+
+.intro-title {
+  margin: 0;
+  font-size: clamp(48px, 9.2vw, 132px);
+  line-height: 0.92;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  color: #14110e;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.4),
+    0 18px 40px rgba(20, 17, 14, 0.18);
+}
+
+.intro-name {
+  margin-top: 14px;
+  font-size: clamp(11px, 1.15vw, 15px);
+  letter-spacing: 0.42em;
+  font-weight: 500;
+  color: rgba(20, 17, 14, 0.72);
+  font-style: italic;
+  padding-left: 0.42em;
+}
+
+/* ---------- The clickable folder ---------- */
+.intro-folder {
+  position: relative;
+  z-index: 3;
+  width: 172px;
+  height: 136px;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: none; /* custom cursor */
+  perspective: 900px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.intro-folder-back {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14px;
+  height: 116px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ffdb72 0%, #f2b52c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 26px 46px -20px rgba(140, 92, 0, 0.55);
+}
+
+.intro-folder-tab {
+  position: absolute;
+  top: 0;
+  left: 18px;
+  width: 74px;
+  height: 30px;
+  border-radius: 12px 12px 0 0;
+  background: linear-gradient(180deg, #ffe38a 0%, #ffce4d 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.intro-folder-front {
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  top: 38px;
+  height: 104px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffeaa0 0%, #f7c948 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -1px 0 rgba(160, 110, 0, 0.18),
+    0 14px 26px -14px rgba(140, 92, 0, 0.5);
+  transform-origin: top center;
+  backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+
+.intro-folder-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #6b4a06;
+  transform: rotate(-6deg);
+  opacity: 0.85;
+}
+
+.intro-folder-glow {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  width: 90px;
+  height: 90px;
+  margin-left: -45px;
+  margin-top: -45px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 246, 200, 0.95), rgba(255, 226, 130, 0) 70%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ---------- Hint + scroll indicator ---------- */
+.intro-hint {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(20, 17, 14, 0.6);
+  font-weight: 500;
+}
+
+.intro-hint-arrow {
+  display: inline-block;
+  animation: introHintBob 1.6s ease-in-out infinite;
+}
+
+@keyframes introHintBob {
+  0%, 100% { transform: translateY(-2px); }
+  50%      { transform: translateY(3px); }
+}
+
+.intro-scrollbar {
+  position: absolute;
+  right: 26px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 96px;
+  border-radius: 999px;
+  background: rgba(20, 17, 14, 0.14);
+  overflow: hidden;
+}
+
+.intro-scrollbar-thumb {
+  display: block;
+  width: 100%;
+  height: 46px;
+  border-radius: 999px;
+  background: #14110e;
+}
+
+/* ---------- Opening state tweaks ---------- */
+.intro.is-opening .intro-scrollbar {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.intro.is-opening .intro-orb {
+  animation-play-state: paused;
+  transition: filter 0.7s ease;
+  filter: blur(110px) brightness(1.06);
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 640px) {
+  .intro-folder { width: 138px; height: 112px; }
+  .intro-folder-back { height: 96px; }
+  .intro-folder-front { height: 86px; top: 32px; }
+  .intro-dots { width: 64px; height: 64px; background-size: 12px 12px; }
+  .intro-scrollbar { display: none; }
+}

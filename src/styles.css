@@ -1,0 +1,1571 @@
+/* ============================================================
+   Swayam OS — global styles
+   Theme naming (do NOT "fix"):
+     data-theme="dark"  → the black look (default on load)
+     data-theme="light" → the white windows look
+   ============================================================ */
+
+/* ---------- Reset ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+}
+
+html,
+body {
+  overflow: hidden;
+  background: #05080c;
+  color: #f5f5f7;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  font-family: inherit;
+}
+
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* Custom cursor: hide the native one everywhere on desktop */
+.desktop,
+.desktop * {
+  cursor: none;
+}
+
+.desktop input,
+.desktop textarea {
+  cursor: text;
+}
+
+body.is-resizing,
+body.is-resizing * {
+  cursor: nwse-resize !important;
+}
+
+body.is-resizing .cursor-dot,
+body.is-resizing .cursor-ring {
+  opacity: 0 !important;
+}
+
+/* ---------- Theme variables ---------- */
+:root,
+:root[data-theme='dark'] {
+  --window-bg: rgba(24, 24, 28, 0.72);
+  --window-bg-solid: #1b1b1f;
+  --window-border: rgba(255, 255, 255, 0.1);
+  --window-title: rgba(255, 255, 255, 0.92);
+  --window-text: rgba(240, 240, 245, 0.9);
+  --window-text-dim: rgba(240, 240, 245, 0.6);
+  --window-divider: rgba(255, 255, 255, 0.08);
+  --glass-card-bg: rgba(255, 255, 255, 0.05);
+  --glass-card-border: rgba(255, 255, 255, 0.08);
+  --chip-bg: rgba(255, 255, 255, 0.08);
+  --chip-border: rgba(255, 255, 255, 0.1);
+  --chip-text: rgba(240, 240, 245, 0.92);
+  --thumb-bg: linear-gradient(140deg, #1f3b2c, #0a1a12);
+  --btn-primary-bg: #0a84ff;
+  --btn-primary-hover: #3a9bff;
+  --btn-primary-text: #fff;
+  --btn-ghost-bg: rgba(255, 255, 255, 0.08);
+  --btn-ghost-hover: rgba(255, 255, 255, 0.14);
+  --btn-ghost-text: rgba(240, 240, 245, 0.95);
+  --btn-ghost-border: rgba(255, 255, 255, 0.12);
+
+  /* Normal (unfocused) window shadow */
+  --window-shadow: 0 22px 60px -20px rgba(0, 0, 0, 0.7),
+    0 8px 24px -12px rgba(0, 0, 0, 0.55),
+    0 0 0 0.5px rgba(255, 255, 255, 0.08) inset;
+
+  /* Focused window shadow — deeper shadow only, NO blue ring */
+  --focus-ring: 0 26px 70px -20px rgba(0, 0, 0, 0.85),
+    0 10px 30px -12px rgba(0, 0, 0, 0.6),
+    0 0 0 0.5px rgba(255, 255, 255, 0.08) inset;
+}
+
+:root[data-theme='light'] {
+  --window-bg: rgba(252, 252, 254, 0.82);
+  --window-bg-solid: #fbfbfd;
+  --window-border: rgba(0, 0, 0, 0.08);
+  --window-title: rgba(20, 20, 22, 0.92);
+  --window-text: rgba(20, 20, 22, 0.88);
+  --window-text-dim: rgba(20, 20, 22, 0.55);
+  --window-divider: rgba(0, 0, 0, 0.07);
+  --glass-card-bg: rgba(0, 0, 0, 0.035);
+  --glass-card-border: rgba(0, 0, 0, 0.06);
+  --chip-bg: rgba(0, 0, 0, 0.05);
+  --chip-border: rgba(0, 0, 0, 0.08);
+  --chip-text: rgba(20, 20, 22, 0.9);
+  --thumb-bg: linear-gradient(140deg, #dfe6ec, #c7d1da);
+  --btn-primary-bg: #007aff;
+  --btn-primary-hover: #2e90ff;
+  --btn-primary-text: #fff;
+  --btn-ghost-bg: rgba(0, 0, 0, 0.05);
+  --btn-ghost-hover: rgba(0, 0, 0, 0.09);
+  --btn-ghost-text: rgba(20, 20, 22, 0.9);
+  --btn-ghost-border: rgba(0, 0, 0, 0.1);
+
+  --window-shadow: 0 22px 60px -20px rgba(0, 0, 0, 0.28),
+    0 8px 24px -12px rgba(0, 0, 0, 0.2),
+    0 0 0 0.5px rgba(0, 0, 0, 0.06) inset;
+
+  --focus-ring: 0 26px 70px -20px rgba(0, 0, 0, 0.32),
+    0 10px 30px -12px rgba(0, 0, 0, 0.22),
+    0 0 0 0.5px rgba(0, 0, 0, 0.06) inset;
+}
+
+/* ---------- Desktop + background ---------- */
+.desktop {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #05080c;
+}
+
+/*
+  The wallpaper layer is oversized (inset: -40px) so that when we
+  apply `filter: blur(...)` only the wallpaper blurs — and the soft
+  edges fall outside the visible viewport (clipped by .desktop).
+  Nodes, dock, clock, and windows are on higher z-index layers and
+  are NOT affected by this filter.
+*/
+.bg {
+  position: absolute;
+  inset: -40px;
+  z-index: 0;
+  overflow: hidden;
+  will-change: filter;
+}
+
+.bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+.bg-dim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+      ellipse at center,
+      rgba(0, 0, 0, 0) 40%,
+      rgba(0, 0, 0, 0.35) 100%
+    ),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+}
+
+/* ---------- Project nodes ---------- */
+.nodes {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+}
+
+.node-wrapper {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+
+.node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  will-change: transform;
+}
+
+/* No focus ring anywhere on the node — the hover effect is the cue */
+.node:focus,
+.node:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.node-thumb-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  transition: background 0.18s ease, border-color 0.18s ease,
+    box-shadow 0.18s ease, backdrop-filter 0.18s ease;
+}
+
+.node:hover .node-thumb-wrap {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme='light'] .node:hover .node-thumb-wrap {
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+.node-thumb {
+  display: block;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--thumb-bg);
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.7),
+    0 0 0 0.5px rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+
+.node-label {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  text-align: center;
+  white-space: pre-line;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+  transition: background 0.18s ease, color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.node:hover .node-label {
+  background: #0a84ff;
+  color: #fff;
+  text-shadow: none;
+  box-shadow: 0 4px 14px -6px rgba(10, 132, 255, 0.7);
+}
+
+/* ---------- Window positioner ---------- */
+.window-positioner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+  will-change: transform;
+}
+
+/* ---------- Glass window ---------- */
+.glass-window {
+  position: relative;
+  width: min(620px, calc(100vw - 32px));
+  max-height: min(78vh, 720px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: var(--window-bg);
+  color: var(--window-text);
+  border: 1px solid var(--window-border);
+  box-shadow: var(--window-shadow);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  overflow: hidden;
+  transition: box-shadow 0.2s ease;
+}
+
+/* Focused = deeper shadow, no colour */
+.glass-window--focused {
+  box-shadow: var(--focus-ring);
+}
+
+/* ---------- Window title bar ---------- */
+.gw-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--window-divider);
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.05),
+    rgba(255, 255, 255, 0)
+  );
+  flex-shrink: 0;
+  user-select: none;
+}
+
+:root[data-theme='light'] .gw-bar {
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.03),
+    rgba(0, 0, 0, 0)
+  );
+}
+
+.gw-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--window-title);
+  letter-spacing: 0.01em;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gw-bar-spacer {
+  flex: 1;
+}
+
+/* ---------- Traffic lights ---------- */
+.traffic {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.traffic-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  display: inline-block;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.traffic-dot--red {
+  background: #ff5f57;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.18);
+}
+.traffic-dot--yellow {
+  background: #febc2e;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.18);
+}
+.traffic-dot--green {
+  background: #28c840;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.18);
+}
+
+.traffic-dot:hover {
+  filter: brightness(1.08);
+}
+.traffic-dot:active {
+  transform: scale(0.9);
+}
+
+.traffic-dot:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+/* ---------- Window body + glass card ---------- */
+.gw-body {
+  padding: 18px 20px 22px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--window-text);
+  scrollbar-width: thin;
+}
+
+/* Scrollbar hidden — clean macOS look, scroll still works */
+.gw-body {
+  scrollbar-width: none;          /* Firefox */
+  -ms-overflow-style: none;       /* old Edge/IE */
+}
+.gw-body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;                  /* Chrome / Safari / new Edge */
+}
+
+.glass-card {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--glass-card-bg);
+  border: 1px solid var(--glass-card-border);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* ---------- Resize handle ---------- */
+.resize-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
+  z-index: 3;
+  background: transparent;
+}
+
+.resize-handle::before {
+  content: '';
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid rgba(255, 255, 255, 0.32);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.32);
+  border-radius: 0 0 4px 0;
+  transition: border-color 0.15s ease;
+}
+
+.resize-handle:hover::before {
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+:root[data-theme='light'] .resize-handle::before {
+  border-color: rgba(0, 0, 0, 0.28);
+}
+:root[data-theme='light'] .resize-handle:hover::before {
+  border-color: rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- Project window content ---------- */
+.pw-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pw-head-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--thumb-bg);
+  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.6),
+    0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  flex-shrink: 0;
+}
+
+.pw-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.pw-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--window-title);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pw-cat {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--window-text-dim);
+  letter-spacing: 0.01em;
+}
+
+.pw-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--window-text);
+}
+
+.pw-details {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--window-text-dim);
+}
+
+.pw-details b {
+  color: var(--window-text);
+  font-weight: 600;
+}
+
+.pw-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--window-text-dim);
+  margin-bottom: 8px;
+}
+
+/* ---------- Chips ---------- */
+.pw-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pw-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border-radius: 999px;
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+  color: var(--chip-text);
+}
+
+/* ---------- Gallery slides ---------- */
+.pw-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pw-gallery-slide {
+  margin: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--thumb-bg);
+  box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.6),
+    0 0 0 0.5px rgba(255, 255, 255, 0.1);
+  cursor: zoom-in;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pw-gallery-slide:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 40px -14px rgba(0, 0, 0, 0.7),
+    0 0 0 0.5px rgba(255, 255, 255, 0.16);
+}
+
+.pw-gallery-slide img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- Actions ---------- */
+.pw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* ---------- Buttons ---------- */
+.mac-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s ease, transform 0.12s ease,
+    box-shadow 0.15s ease;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mac-btn:active {
+  transform: translateY(0.5px);
+}
+
+.mac-btn--primary {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  box-shadow: 0 6px 16px -8px rgba(10, 132, 255, 0.6);
+}
+
+.mac-btn--primary:hover {
+  background: var(--btn-primary-hover);
+}
+
+.mac-btn--primary:focus-visible {
+  box-shadow: 0 6px 16px -8px rgba(10, 132, 255, 0.6),
+    0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+.mac-btn--ghost {
+  background: var(--btn-ghost-bg);
+  color: var(--btn-ghost-text);
+  border-color: var(--btn-ghost-border);
+}
+
+.mac-btn--ghost:hover {
+  background: var(--btn-ghost-hover);
+}
+
+.mac-btn--ghost:focus-visible {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+/* ---------- Theme toggle (Bin app) ---------- */
+.theme-toggle {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.theme-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--window-divider);
+  background: var(--glass-card-bg);
+  color: var(--window-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease,
+    transform 0.12s ease;
+  outline: none;
+}
+
+.theme-option:hover {
+  background: var(--btn-ghost-hover);
+}
+
+.theme-option.is-active {
+  background: var(--btn-primary-bg);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 4px 14px -6px rgba(10, 132, 255, 0.6);
+}
+
+.theme-option-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* ============================================================
+   DOCK — raised back up, softer hover zoom
+   ============================================================ */
+.dock {
+  position: absolute;
+  bottom: 20px; /* raised from 14px */
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5000;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 20px;
+  background: rgba(30, 30, 34, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: 0 18px 48px -20px rgba(0, 0, 0, 0.7),
+    0 0 0 0.5px rgba(255, 255, 255, 0.06) inset;
+}
+
+:root[data-theme='light'] .dock {
+  background: rgba(246, 246, 248, 0.6);
+  border-color: rgba(0, 0, 0, 0.08);
+  box-shadow: 0 18px 48px -20px rgba(0, 0, 0, 0.28),
+    0 0 0 0.5px rgba(0, 0, 0, 0.04) inset;
+}
+
+.dock-divider {
+  width: 1px;
+  height: 40px;
+  margin: 0 6px;
+  background: currentColor;
+  opacity: 0.16;
+  border-radius: 1px;
+}
+
+.dock-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 6px;
+}
+
+.dock-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 0.2s ease;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+/* Softer, more subtle zoom (was scale 1.28 / -10px) */
+.dock-item:hover .dock-icon {
+  transform: translateY(-6px) scale(1.15);
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+}
+
+.dock-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.dock-icon-fallback {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  background: linear-gradient(140deg, #2f3a4a, #131820);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+}
+
+.dock-tip {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: #fff;
+  background: rgba(20, 20, 22, 0.9);
+  border-radius: 6px;
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+.dock-indicator {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  opacity: 0;
+  transform: translateX(-50%) scale(0.6);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.dock-indicator.is-on {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+  animation: dockPulse 1.6s ease-in-out infinite;
+}
+
+:root[data-theme='light'] .dock-indicator {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+@keyframes dockPulse {
+  0%, 100% { opacity: 0.55; }
+  50%      { opacity: 1; }
+}
+
+/* ---------- Minimized tray ---------- */
+.min-tray {
+  position: absolute;
+  bottom: 106px;
+  left: 16px;
+  z-index: 4900;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.min-chip {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 999px;
+  background: rgba(30, 30, 34, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f5f5f7;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.6);
+  transition: transform 0.15s ease, background 0.15s ease;
+  outline: none;
+}
+
+.min-chip:hover {
+  background: rgba(40, 40, 46, 0.85);
+  transform: translateY(-2px);
+}
+
+.min-chip img {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.min-chip-fallback {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: linear-gradient(140deg, #3a4a2d, #1a2010);
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.min-chip-label {
+  max-width: 160px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Spotlight ---------- */
+.spotlight-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 8000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 14vh;
+  background: rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.spotlight {
+  width: min(640px, calc(100vw - 32px));
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(28, 28, 32, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(34px) saturate(180%);
+  -webkit-backdrop-filter: blur(34px) saturate(180%);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8),
+    0 0 0 0.5px rgba(255, 255, 255, 0.08) inset;
+  color: #f5f5f7;
+}
+
+:root[data-theme='light'] .spotlight {
+  background: rgba(250, 250, 252, 0.92);
+  border-color: rgba(0, 0, 0, 0.08);
+  color: #1c1c1e;
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.35),
+    0 0 0 0.5px rgba(0, 0, 0, 0.05) inset;
+}
+
+.spotlight-input-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme='light'] .spotlight-input-row {
+  border-bottom-color: rgba(0, 0, 0, 0.07);
+}
+
+.spotlight-search-icon {
+  font-size: 15px;
+  opacity: 0.65;
+}
+
+.spotlight-input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.spotlight-input::placeholder {
+  color: currentColor;
+  opacity: 0.4;
+}
+
+.spotlight-hint {
+  padding: 3px 7px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+  opacity: 0.8;
+}
+
+:root[data-theme='light'] .spotlight-hint {
+  background: rgba(0, 0, 0, 0.06);
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+.spotlight-results {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.spotlight-empty {
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 13px;
+  opacity: 0.5;
+}
+
+.spotlight-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.1s ease;
+}
+
+.spotlight-row.is-active {
+  background: #0a84ff;
+  color: #fff;
+}
+
+:root[data-theme='light'] .spotlight-row.is-active {
+  background: #007aff;
+  color: #fff;
+}
+
+.spotlight-thumb {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spotlight-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.spotlight-thumb-fallback {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(140deg, #3a3a4a, #1a1a24);
+  border-radius: 7px;
+}
+
+.spotlight-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.spotlight-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spotlight-sub {
+  font-size: 11.5px;
+  opacity: 0.6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spotlight-row.is-active .spotlight-sub {
+  opacity: 0.85;
+}
+
+.spotlight-kind {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.spotlight-row.is-active .spotlight-kind {
+  opacity: 0.9;
+}
+
+.spotlight-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 10px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+:root[data-theme='light'] .spotlight-footer {
+  border-top-color: rgba(0, 0, 0, 0.07);
+}
+
+.spotlight-footer kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  margin: 0 2px;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: inherit;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme='light'] .spotlight-footer kbd {
+  background: rgba(0, 0, 0, 0.06);
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+/* ---------- Gallery lightbox ---------- */
+.lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 8500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 40px;
+}
+
+.lightbox-img {
+  max-width: 92vw;
+  max-height: 88vh;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
+  user-select: none;
+}
+
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  line-height: 1;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.lightbox-nav:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.lightbox-nav--prev {
+  left: 24px;
+}
+.lightbox-nav--next {
+  right: 24px;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  font-size: 22px;
+  line-height: 1;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.lightbox-close:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.lightbox-footer {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* ---------- Custom cursor ---------- */
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 100000;
+  will-change: transform;
+  transform: translate(-50%, -50%);
+}
+
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 0 12px rgba(255, 255, 255, 0.5);
+  margin-left: -3px;
+  margin-top: -3px;
+}
+
+.cursor-ring {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  mix-blend-mode: difference;
+  margin-left: -14px;
+  margin-top: -14px;
+  transition: opacity 0.15s ease;
+}
+
+:root[data-theme='light'] .cursor-dot {
+  background: #1c1c1e;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4),
+    0 0 12px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Clock ---------- */
+.clock {
+  position: absolute;
+  top: 10px;
+  right: 18px;
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  cursor: context-menu;
+  padding: 4px 10px;
+  border-radius: 8px;
+  transition: background 0.15s ease, box-shadow 0.15s ease,
+    color 0.25s ease, text-shadow 0.25s ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.clock:hover {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.18) inset;
+}
+
+:root[data-theme='light'] .clock {
+  color: #14110e;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.6);
+}
+
+:root[data-theme='light'] .clock:hover {
+  background: rgba(0, 0, 0, 0.08);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12) inset;
+}
+
+.clock-date {
+  opacity: 0.85;
+  font-weight: 500;
+}
+
+.clock-time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Legacy Modal (unused, kept for reference) ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.modal {
+  width: min(640px, 100%);
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--window-bg);
+  border: 1px solid var(--window-border);
+  color: var(--window-text);
+  box-shadow: var(--window-shadow);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+}
+
+.modal-body {
+  padding: 18px 20px 22px;
+  overflow-y: auto;
+}
+
+/* ============================================================
+   GALLERY APP GRID (dock's Gallery icon)
+   2-column layout:
+     - default tile = TALL PORTRAIT (3:4) → 2 per row
+     - tile with `span: 2` = WIDE banner → 1 per row, full width
+   ============================================================ */
+.app-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  grid-auto-flow: dense;
+}
+
+/* --- Base tile: TALL PORTRAIT (3:4) --- */
+.app-gallery-tile {
+  position: relative;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  aspect-ratio: 3 / 4;              /* ← tall portrait by default */
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: zoom-in;
+  background: var(--thumb-bg);
+  box-shadow:
+    0 4px 14px -8px rgba(0, 0, 0, 0.55),
+    0 0 0 0.5px rgba(255, 255, 255, 0.1);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* --- WIDE banner: spans both columns, ~16:9 --- */
+.app-gallery-tile--wide {
+  grid-column: span 2;              /* ← full row */
+  aspect-ratio: 16 / 9;             /* ← cinematic banner */
+}
+
+/* --- Optional: square tile (add `square: true` in data) --- */
+.app-gallery-tile--square {
+  aspect-ratio: 1 / 1;
+}
+
+/* --- Hover / focus / broken states --- */
+.app-gallery-tile:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow:
+    0 10px 24px -10px rgba(0, 0, 0, 0.7),
+    0 0 0 0.5px rgba(255, 255, 255, 0.22);
+}
+
+.app-gallery-tile:focus-visible {
+  box-shadow:
+    0 0 0 2px #0a84ff,
+    0 10px 24px -10px rgba(0, 0, 0, 0.7);
+}
+
+.app-gallery-tile.is-broken {
+  background: linear-gradient(140deg, #3a1f1f, #1a0a0a);
+}
+
+/* --- Inner image fills the tile --- */
+.app-gallery-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;                /* crops to fit the aspect ratio */
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* --- Light theme shadow --- */
+:root[data-theme='light'] .app-gallery-tile {
+  box-shadow:
+    0 4px 14px -8px rgba(0, 0, 0, 0.25),
+    0 0 0 0.5px rgba(0, 0, 0, 0.06);
+}
+
+/* ---------- Responsive ---------- */
+/* ============================================================
+   MOBILE LAYOUT (phones)
+   Vertical left dock, floating windows, dvh-safe viewport.
+   ============================================================ */
+@media (max-width: 768px) {
+  /* --- 1. Disable the custom cursor (it's useless on touch) --- */
+  .cursor-dot,
+  .cursor-ring {
+    display: none !important;
+  }
+  .desktop,
+  .desktop * {
+    cursor: auto !important;
+  }
+  .desktop input,
+  .desktop textarea {
+    cursor: text !important;
+  }
+
+  /* --- 2. Desktop: dynamic viewport so mobile toolbars don't break layout --- */
+  .desktop {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  /* --- 3. The Dock: vertical sidebar on the left --- */
+  .dock {
+    top: 50%;
+    left: 8px;
+    bottom: auto;
+    right: auto;
+    transform: translateY(-50%);
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 8px;
+    max-height: calc(100vh - 80px);
+    max-height: calc(100dvh - 80px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    border-radius: 16px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .dock::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* --- 4. Dock Divider: horizontal line --- */
+  .dock-divider {
+    width: 28px;
+    height: 1px;
+    margin: 2px 0;
+  }
+
+  /* --- 5. Smaller dock icons, softer hover (no big pop on touch) --- */
+  .dock-icon {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 10px;
+  }
+  .dock-item:hover .dock-icon {
+    transform: translateY(-2px) scale(1.05);
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.3));
+  }
+
+  /* --- 6. Dock Tooltips: appear to the right --- */
+  .dock-tip {
+    top: 50%;
+    left: calc(100% + 8px);
+    bottom: auto;
+    right: auto;
+    transform: translateY(-50%);
+  }
+
+  /* --- 7. Shift nodes right of the vertical dock --- */
+  .nodes {
+    left: 60px;
+  }
+
+  /* --- 8. Windows: small floating panel, not fullscreen --- */
+  .glass-window {
+    width: min(85vw, 420px);
+    max-height: 70vh;
+    max-height: 70dvh;
+  }
+  .gw-body {
+    padding: 14px 16px 18px;
+  }
+  .pw-head-thumb {
+    width: 44px;
+    height: 44px;
+  }
+  .pw-title {
+    font-size: 15px;
+  }
+
+  /* --- 9. Project Nodes: smaller caps for phones --- */
+  .node-thumb {
+    max-width: 160px;
+    max-height: 120px;
+  }
+  .node-label {
+    font-size: 10.5px;
+    max-width: 120px;
+  }
+
+  /* --- 10. Clock: nudge in from the edge --- */
+  .clock {
+    font-size: 11px;
+    right: 12px;
+    top: 8px;
+    padding: 3px 8px;
+  }
+
+  /* --- 11. Intro Screen: dynamic height + smaller folder --- */
+  .intro {
+    height: 100vh;
+    height: 100dvh;
+  }
+  .intro-title {
+    font-size: clamp(36px, 12vw, 64px);
+  }
+  .intro-folder {
+    width: 130px;
+    height: 106px;
+  }
+  .intro-folder-back {
+    height: 90px;
+  }
+  .intro-folder-front {
+    height: 80px;
+    top: 28px;
+  }
+  .intro-dots {
+    display: none;
+  }
+  .intro-scrollbar {
+    display: none;
+  }
+
+  /* --- 12. Spotlight & Lightbox --- */
+  .spotlight {
+    width: calc(100vw - 16px);
+    max-height: 80vh;
+    max-height: 80dvh;
+    border-radius: 12px;
+  }
+  .lightbox-backdrop {
+    padding: 8px;
+  }
+  .lightbox-nav {
+    width: 40px;
+    height: 40px;
+    font-size: 22px;
+  }
+  .lightbox-nav--prev { left: 8px; }
+  .lightbox-nav--next { right: 8px; }
+  .lightbox-close {
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    font-size: 20px;
+  }
+
+  /* --- 13. Minimized Tray: clear the dock --- */
+  .min-tray {
+    left: 76px;
+    bottom: 16px;
+  }
+  .min-chip-label {
+    max-width: 100px;
+  }
+}
